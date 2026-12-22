@@ -1,12 +1,27 @@
 
+<<<<<<<<< Temporary merge branch 1
 const cl = console.log;
 
 
 const projectContainer = document.getElementById("projectContainer");
+=========
+
+
+const projectForm = document.getElementById("projectForm");
+
+const clientNameControl = document.getElementById("clientName");
+const projectNameControl = document.getElementById("projectName");
+const budgetControl = document.getElementById("budget");
+const deadlineControl = document.getElementById("deadline");
+const statusControl = document.getElementById("status");
+
+const submitBtn = document.getElementById("submitBtn");
+>>>>>>>>> Temporary merge branch 2
 
 
 
 
+<<<<<<<<< Temporary merge branch 1
 const STORAGE_KEY = "defaultProjectArr";
 
 
@@ -100,21 +115,6 @@ function createcards(Arr){
 }
 createcards(projectArr)
 
-
-
-const projectForm = document.getElementById("projectForm");
-
-const clientNameControl = document.getElementById("clientName");
-const projectNameControl = document.getElementById("projectName");
-const budgetControl = document.getElementById("budget");
-const deadlineControl = document.getElementById("deadline");
-const statusControl = document.getElementById("status");
-
-const submitBtn = document.getElementById("submitBtn");
-
-
-
-
 const onProjectAdd = (eve) => {
 
     eve.preventDefault();
@@ -128,19 +128,30 @@ const onProjectAdd = (eve) => {
         status: statusControl.value
     };
 
-
-    projectArr.push(projectObj);
     saveToLocalStorage();
-   createcards(projectArr);
-   projectForm.reset();
+    createcards(projectArr);
+    resetForm();
 
     Swal.fire(
-        "Success!",
-        "Project Added Successfully!",
+        "Updated!",
+        "Project updated successfully.",
         "success"
     );
 
-};
+}
+
+function resetForm() {
+
+    projectForm.reset();
+    projectForm.removeAttribute("edit-id");
+    submitBtn.classList.remove("d-none");
+    updateBtn.classList.add("d-none");
+    cancelEdit.classList.add("d-none");
+
+}
 
 
+updateBtn.addEventListener("click", onUpdate);
+cancelEdit.addEventListener("click", resetForm);
 projectForm.addEventListener("submit", onProjectAdd);
+>>>>>>>>> Temporary merge branch 2
