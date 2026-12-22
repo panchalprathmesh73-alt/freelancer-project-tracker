@@ -1,10 +1,9 @@
 
-<<<<<<<<< Temporary merge branch 1
+
 const cl = console.log;
 
 
 const projectContainer = document.getElementById("projectContainer");
-=========
 
 
 const projectForm = document.getElementById("projectForm");
@@ -16,12 +15,12 @@ const deadlineControl = document.getElementById("deadline");
 const statusControl = document.getElementById("status");
 
 const submitBtn = document.getElementById("submitBtn");
->>>>>>>>> Temporary merge branch 2
 
 
 
 
-<<<<<<<<< Temporary merge branch 1
+
+
 const STORAGE_KEY = "defaultProjectArr";
 
 
@@ -154,4 +153,3 @@ function resetForm() {
 updateBtn.addEventListener("click", onUpdate);
 cancelEdit.addEventListener("click", resetForm);
 projectForm.addEventListener("submit", onProjectAdd);
->>>>>>>>> Temporary merge branch 2
