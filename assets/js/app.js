@@ -91,7 +91,7 @@ function createcards(Arr){
                     <div class="mt-3">
 
                         <button class="btn btn-success edit-btn"
-                            onclick="onEdit(${project.projectId})"" >
+                            onclick="onEdit(${project.projectId})" >
                             Edit
                         </button>
 
@@ -126,17 +126,12 @@ const onProjectAdd = (eve) => {
         deadline: deadlineControl.value,
         status: statusControl.value
     };
-
+    projectArr.push(projectObj)
     saveToLocalStorage();
     createcards(projectArr);
     resetForm();
 
-    Swal.fire(
-        "Updated!",
-        "Project updated successfully.",
-        "success"
-    );
-
+    Swal.fire("Added!", "Project added successfully.", "success");
 }
 
 function resetForm() {
@@ -156,6 +151,7 @@ const updateBtn = document.getElementById("updateBtn");
 
 
 // Edit Functionality
+// Edit Functionality
 
 function onEdit(id) {
 
@@ -163,15 +159,14 @@ function onEdit(id) {
         return project.projectId === id;
     });
 
-
     clientNameControl.value = editObj.clientName;
     projectNameControl.value = editObj.projectName;
     budgetControl.value = editObj.budget;
     deadlineControl.value = editObj.deadline;
     statusControl.value = editObj.status;
 
-    projectForm.setAttribute("edit-id", edit-id); 
-    //  setAttribute() is used to temporarily store the selected project ID in the form. During update, we retrieve that ID using getAttribute() and update the correct project.
+    projectForm.setAttribute("edit-id", id);
+
     submitBtn.classList.add("d-none");
     updateBtn.classList.remove("d-none");
     cancelEdit.classList.remove("d-none");
@@ -179,19 +174,21 @@ function onEdit(id) {
 }
 
 
-// Update functionality
+// Update Functionality
 
 function onUpdate() {
+
     let update_ID = Number(projectForm.getAttribute("edit-id"));
-    let update_OBJ = projectArr.find(project => {
+
+    let getIndex = projectArr.findIndex(project => {
         return project.projectId === update_ID;
     });
 
-    update_OBJ.clientName = clientNameControl.value.trim();
-    update_OBJ.projectName = projectNameControl.value.trim();
-    update_OBJ.budget = Number(budgetControl.value);
-    update_OBJ.deadline = deadlineControl.value;
-    update_OBJ.status = statusControl.value;
+    projectArr[getIndex].clientName = clientNameControl.value.trim();
+    projectArr[getIndex].projectName = projectNameControl.value.trim();
+    projectArr[getIndex].budget = Number(budgetControl.value);
+    projectArr[getIndex].deadline = deadlineControl.value;
+    projectArr[getIndex].status = statusControl.value;
 
     saveToLocalStorage();
     createcards(projectArr);
@@ -204,7 +201,6 @@ function onUpdate() {
     );
 
 }
-
 function resetForm() {
 
     projectForm.reset();
