@@ -1,13 +1,28 @@
+
 const cl = console.log;
 
-const projectContainer = document.getElementById('projectContainer');
+// Get Elements
 
+const projectContainer = document.getElementById("projectContainer");
+const projectForm = document.getElementById("projectForm");
 
+const clientNameControl = document.getElementById("clientName");
+const projectNameControl = document.getElementById("projectName");
+const budgetControl = document.getElementById("budget");
+const deadlineControl = document.getElementById("deadline");
+const statusControl = document.getElementById("status");
 
+const totalProjects = document.getElementById("totalProjects");
+const pendingProjects = document.getElementById("pendingProjects");
+const completedProjects = document.getElementById("completedProjects");
 
-const cancelEdit = document.getElementById("cancelEdit");
+const submitBtn = document.getElementById("submitBtn");
 const updateBtn = document.getElementById("updateBtn");
+const cancelEdit = document.getElementById("cancelEdit");
+const formHeading = document.getElementById("formHeading");
 
+
+// Default Array
 
 let projectArr = [
     {
@@ -52,48 +67,119 @@ let projectArr = [
     }
 ];
 
-// Store default array only if LocalStorage is empty
+
+// LocalStorage
+
 if (!localStorage.getItem("projectArr")) {
     localStorage.setItem("projectArr", JSON.stringify(projectArr));
 }
 
-// Get LocalStorage data
 projectArr = JSON.parse(localStorage.getItem("projectArr")) || [];
 
 function saveToLocalStorage() {
     localStorage.setItem("projectArr", JSON.stringify(projectArr));
 }
 
+
+// Dashboard Count
+
+function dashboardCount() {
+
+    totalProjects.innerHTML = projectArr.length;
+
+    pendingProjects.innerHTML = projectArr.filter(project => {
+        return project.status === "Pending";
+    }).length;
+
+    completedProjects.innerHTML = projectArr.filter(project => {
+        return project.status === "Completed";
+    }).length;
+}
+
+
 // Read Functionality
-function onProjectRead(Arr) {
+
+function onProjectRead(arr) {
 
     let result = "";
 
-    Arr.forEach(project => {
+    arr.forEach(project => {
 
         result += `
             <div class="col-md-4 mb-4">
+
                 <div class="card shadow p-3">
 
                     <h4>${project.clientName}</h4>
-                    <p>Project Name: ${project.projectName}</p>
-                    <p>Budget: ₹${project.budget}</p>
-                    <p>Deadline: ${project.deadline}</p>
-                    <p>Status: ${project.status}</p>
 
-                    <button class="btn btn-primary">Edit</button>
-                    <button class="btn btn-danger">Delete</button>
+                    <p><b>Project:</b> ${project.projectName}</p>
+
+                    <p><b>Budget:</b> ₹${project.budget}</p>
+
+                    <p><b>Deadline:</b> ${project.deadline}</p>
+
+                    <p><b>Status:</b> ${project.status}</p>
+
+                    <button class="btn btn-primary btn-block"
+                        onclick="onEdit(${project.projectId})">
+                        Edit
+                    </button>
+
+                    <button class="btn btn-danger btn-block"
+                        onclick="onRemove(${project.projectId})">
+                        Delete
+                    </button>
 
                 </div>
+
             </div>
         `;
     });
 
     projectContainer.innerHTML = result;
+
+    dashboardCount();
 }
 
 onProjectRead(projectArr);
 
+
+// Add Functionality
+
+function onProjectAdd(eve) {
+
+    eve.preventDefault();
+
+    let projectObj = {
+        projectId: Date.now(),
+        clientName: clientNameControl.value.trim(),
+        projectName: projectNameControl.value.trim(),
+        budget: Number(budgetControl.value),
+        deadline: deadlineControl.value,
+        status: statusControl.value
+    };
+
+    if (
+        !projectObj.clientName ||
+        !projectObj.projectName ||
+        !projectObj.budget ||
+        !projectObj.deadline ||
+        !projectObj.status
+    ) {
+        Swal.fire("Warning!", "Please fill all fields!", "warning");
+        return;
+    }
+
+    projectArr.push(projectObj);
+
+    saveToLocalStorage();
+
+    onProjectRead(projectArr);
+
+    resetForm();
+
+    Swal.fire("Success!", "Project Added Successfully!", "success");
+}
 
 
 // Edit Functionality
@@ -104,62 +190,129 @@ function onEdit(id) {
         return project.projectId === id;
     });
 
+    if (editObj) {
 
-    clientNameControl.value = editObj.clientName;
-    projectNameControl.value = editObj.projectName;
-    budgetControl.value = editObj.budget;
-    deadlineControl.value = editObj.deadline;
-    statusControl.value = editObj.status;
+        clientNameControl.value = editObj.clientName;
+        projectNameControl.value = editObj.projectName;
+        budgetControl.value = editObj.budget;
+        deadlineControl.value = editObj.deadline;
+        statusControl.value = editObj.status;
 
-    projectForm.setAttribute("edit-id", edit-id); 
-    //  setAttribute() is used to temporarily store the selected project ID in the form. During update, we retrieve that ID using getAttribute() and update the correct project.
-    submitBtn.classList.add("d-none");
-    updateBtn.classList.remove("d-none");
-    cancelEdit.classList.remove("d-none");
+        projectForm.setAttribute("edit-id", id);
 
+        submitBtn.classList.add("d-none");
+        updateBtn.classList.remove("d-none");
+        cancelEdit.classList.remove("d-none");
+
+        formHeading.innerHTML = "Update Project";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
 }
 
 
-// Update functionality
+// Update Functionality
 
 function onUpdate() {
-    let update_ID = Number(projectForm.getAttribute("edit-id"));
-    let update_OBJ = projectArr.find(project => {
-        return project.projectId === update_ID;
+
+    let updateId = Number(projectForm.getAttribute("edit-id"));
+
+    let updateIndex = projectArr.findIndex(project => {
+        return project.projectId === updateId;
     });
 
-    update_OBJ.clientName = clientNameControl.value.trim();
-    update_OBJ.projectName = projectNameControl.value.trim();
-    update_OBJ.budget = Number(budgetControl.value);
-    update_OBJ.deadline = deadlineControl.value;
-    update_OBJ.status = statusControl.value;
+    if (updateIndex !== -1) {
 
-    saveToLocalStorage();
-    createcards(projectArr);
-    resetForm();
+        if (
+            !clientNameControl.value.trim() ||
+            !projectNameControl.value.trim() ||
+            !budgetControl.value ||
+            !deadlineControl.value ||
+            !statusControl.value
+        ) {
+            Swal.fire("Warning!", "Please fill all fields!", "warning");
+            return;
+        }
 
-    Swal.fire(
-        "Updated!",
-        "Project updated successfully.",
-        "success"
-    );
+        projectArr[updateIndex].clientName = clientNameControl.value.trim();
+        projectArr[updateIndex].projectName = projectNameControl.value.trim();
+        projectArr[updateIndex].budget = Number(budgetControl.value);
+        projectArr[updateIndex].deadline = deadlineControl.value;
+        projectArr[updateIndex].status = statusControl.value;
 
+        saveToLocalStorage();
+
+        onProjectRead(projectArr);
+
+        resetForm();
+
+        Swal.fire("Updated!", "Project updated successfully.", "success");
+    }
 }
+
+
+// Reset Functionality
 
 function resetForm() {
 
     projectForm.reset();
+
     projectForm.removeAttribute("edit-id");
+
     submitBtn.classList.remove("d-none");
     updateBtn.classList.add("d-none");
     cancelEdit.classList.add("d-none");
 
+    formHeading.innerHTML = "Add New Project";
 }
 
 
-updateBtn.addEventListener("click", onUpdate);
-cancelEdit.addEventListener("click", resetForm);
+// Delete Functionality
+
+function onRemove(id) {
+
+    Swal.fire({
+        title: "Are you sure?",
+        text: "You won't be able to revert this!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, delete it!"
+    }).then(result => {
+
+        if (result.isConfirmed) {
+
+            let removeIndex = projectArr.findIndex(project => {
+                return project.projectId === id;
+            });
+
+            if (removeIndex !== -1) {
+
+                projectArr.splice(removeIndex, 1);
+
+                saveToLocalStorage();
+
+                onProjectRead(projectArr);
+
+                Swal.fire(
+                    "Deleted!",
+                    "Project has been deleted.",
+                    "success"
+                );
+            }
+        }
+    });
+}
+
+
+// Event Listeners
+
 projectForm.addEventListener("submit", onProjectAdd);
 
+updateBtn.addEventListener("click", onUpdate);
 
-
+cancelEdit.addEventListener("click", resetForm);
